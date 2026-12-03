@@ -1,0 +1,39 @@
+name: Miss KRITI checks
+
+on:
+  push:
+    branches: [miss-kriti-final, main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax-and-scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Compile Python
+        run: python -m py_compile bot.py
+      - name: Verify Miss KRITI scope and settings
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          source = Path("bot.py").read_text()
+          tree = ast.parse(source)
+          names = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+          assert {"start", "broadcast_command", "cancel", "handle_text", "generate_reply"} <= names
+          assert "owner(" not in source
+          assert 'CommandHandler("owner"' not in source
+          assert "HISTORY_LIMIT = 20" in source
+          assert '("OpenAI", openai_client, _ask_openai)' in source
+          assert '("Gemini", gemini_client, _ask_gemini)' in source
+          assert '("Groq", groq_client, _ask_groq)' in source
+          assert "WELCOME_TEXT" in source and "M I S S  K R I T I" in source
+          assert 'CommandHandler("broadcast"' in source
+          print("Miss KRITI scope check passed")
+          PY

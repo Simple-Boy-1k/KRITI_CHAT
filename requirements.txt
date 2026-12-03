@@ -1,0 +1,5 @@
+python-telegram-bot>=22.0,<23
+python-dotenv>=1.0
+google-genai>=1.0
+openai>=1.30
+groq>=0.9
